@@ -1,0 +1,185 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: '1.25.x'
+  NODE_VERSION: '22'
+  WAILS_VERSION: 'v3.0.0-alpha2.106'
+
+jobs:
+  windows:
+    name: Windows (amd64)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails v3 CLI
+        shell: pwsh
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          echo "$(go env GOPATH)\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build executable
+        run: wails3 build
+
+      - name: Create NSIS installer
+        run: wails3 package
+
+      - name: Upload Windows artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdviewer-windows-amd64
+          if-no-files-found: error
+          path: |
+            bin/mdviewer.exe
+            bin/mdviewer-*-installer.exe
+
+  macos:
+    name: macOS (universal)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails v3 CLI
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Build universal app bundle
+        run: wails3 task darwin:package:universal
+
+      - name: Zip app bundle
+        run: |
+          cd bin
+          ditto -c -k --sequesterRsrc --keepParent mdviewer.app mdviewer-macos-universal.zip
+
+      - name: Upload macOS artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdviewer-macos-universal
+          if-no-files-found: error
+          path: bin/mdviewer-macos-universal.zip
+
+  linux:
+    name: Linux (amd64)
+    runs-on: ubuntu-24.04
+    env:
+      GOARCH: amd64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libgtk-4-dev libwebkitgtk-6.0-dev libsoup-3.0-dev \
+            libgdk-pixbuf-2.0-dev libpango1.0-dev librsvg2-dev \
+            libgirepository1.0-dev dpkg-dev patchelf
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Wails v3 CLI
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Build Linux binary
+        run: wails3 build
+
+      - name: Create deb package
+        run: wails3 task linux:create:deb
+
+      - name: Create rpm package
+        run: wails3 task linux:create:rpm
+
+      - name: Create AppImage
+        run: wails3 task linux:create:appimage
+
+      - name: Upload Linux artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mdviewer-linux-amd64
+          if-no-files-found: error
+          path: |
+            bin/mdviewer
+            bin/mdviewer.deb
+            bin/mdviewer.rpm
+            bin/mdviewer-x86_64.AppImage
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, macos, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          cp artifacts/mdviewer-windows-amd64/mdviewer.exe release/mdviewer-windows-amd64.exe
+          cp artifacts/mdviewer-windows-amd64/mdviewer-*-installer.exe release/
+          cp artifacts/mdviewer-macos-universal/mdviewer-macos-universal.zip release/
+          cp artifacts/mdviewer-linux-amd64/mdviewer-x86_64.AppImage release/
+          cp artifacts/mdviewer-linux-amd64/mdviewer.deb release/
+          cp artifacts/mdviewer-linux-amd64/mdviewer.rpm release/
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release/*

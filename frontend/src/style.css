@@ -1,0 +1,402 @@
+/* ---------- 主题变量 ---------- */
+:root {
+  --font-ui: "Microsoft YaHei UI", "Segoe UI", "PingFang SC", system-ui, sans-serif;
+  --font-code: "Cascadia Code", "Consolas", "JetBrains Mono", "Courier New", monospace;
+  --radius: 6px;
+}
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-sidebar: #f6f7f9;
+  --bg-menu: #fbfbfc;
+  --bg-hover: #eceef1;
+  --bg-active: #e2e6ec;
+  --fg: #22262c;
+  --fg-muted: #6b7280;
+  --border: #e1e4e8;
+  --border-strong: #cfd4da;
+  --accent: #2f6fed;
+  --accent-soft: #e8f0fe;
+  --code-bg: #f5f6f8;
+  --blockquote-bar: #d6dae0;
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-theme="dark"] {
+  --bg: #1e1f22;
+  --bg-sidebar: #24262b;
+  --bg-menu: #2a2c31;
+  --bg-hover: #33363c;
+  --bg-active: #3c4048;
+  --fg: #d9dde3;
+  --fg-muted: #9096a0;
+  --border: #35383f;
+  --border-strong: #454952;
+  --accent: #5a9bff;
+  --accent-soft: #27313f;
+  --code-bg: #26282d;
+  --blockquote-bar: #4a4f58;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 4px 8px;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-muted);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 预览区 Markdown 排版 ---------- */
+.markdown-body {
+  color: var(--fg);
+  line-height: 1.75;
+  font-size: 15px;
+  word-wrap: break-word;
+}
+
+.markdown-body > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  margin: 1.4em 0 0.6em;
+  font-weight: 600;
+  line-height: 1.35;
+  scroll-margin-top: 16px;
+}
+
+.markdown-body h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+
+.markdown-body h4 {
+  font-size: 1.1em;
+}
+
+.markdown-body h5 {
+  font-size: 1em;
+}
+
+.markdown-body h6 {
+  font-size: 0.95em;
+  color: var(--fg-muted);
+}
+
+.markdown-body p {
+  margin: 0.75em 0;
+}
+
+.markdown-body a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+
+.markdown-body ul,
+.markdown-body ol {
+  padding-left: 1.6em;
+  margin: 0.65em 0;
+}
+
+.markdown-body li {
+  margin: 0.25em 0;
+}
+
+.markdown-body li.task-list-item {
+  list-style: none;
+  margin-left: -1.3em;
+}
+
+.markdown-body input.task-checkbox {
+  margin: 0 0.45em 0 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+.markdown-body blockquote {
+  margin: 0.9em 0;
+  padding: 0.2em 1em;
+  color: var(--fg-muted);
+  border-left: 3px solid var(--blockquote-bar);
+  background: var(--code-bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.markdown-body blockquote > *:first-child {
+  margin-top: 0;
+}
+
+.markdown-body blockquote > *:last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body code {
+  font-family: var(--font-code);
+  font-size: 0.88em;
+  background: var(--code-bg);
+  padding: 0.18em 0.4em;
+  border-radius: 4px;
+}
+
+.markdown-body pre {
+  margin: 0.9em 0;
+  padding: 0.9em 1em;
+  overflow: auto;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  line-height: 1.55;
+}
+
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.86em;
+  white-space: pre;
+}
+
+.markdown-body table {
+  border-collapse: collapse;
+  margin: 0.9em 0;
+  display: block;
+  overflow: auto;
+  max-width: 100%;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border-strong);
+  padding: 0.45em 0.85em;
+}
+
+.markdown-body th {
+  background: var(--code-bg);
+  font-weight: 600;
+}
+
+.markdown-body tr:nth-child(2n) td {
+  background: color-mix(in srgb, var(--code-bg) 55%, transparent);
+}
+
+.markdown-body img {
+  max-width: 100%;
+  border-radius: var(--radius);
+}
+
+.markdown-body hr {
+  height: 1px;
+  border: none;
+  background: var(--border);
+  margin: 1.8em 0;
+}
+
+.markdown-body .math-block {
+  margin: 0.9em 0;
+  text-align: center;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.markdown-body .footnotes {
+  font-size: 0.9em;
+  color: var(--fg-muted);
+  border-top: 1px solid var(--border);
+  margin-top: 2em;
+}
+
+/* 代码高亮（highlight.js 精简配色，跟随主题） */
+.markdown-body .hljs-comment,
+.markdown-body .hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.markdown-body .hljs-keyword,
+.markdown-body .hljs-selector-tag,
+.markdown-body .hljs-literal,
+.markdown-body .hljs-section,
+.markdown-body .hljs-link {
+  color: #cf222e;
+}
+
+.markdown-body .hljs-string,
+.markdown-body .hljs-attr,
+.markdown-body .hljs-addition {
+  color: #0a7d33;
+}
+
+.markdown-body .hljs-number,
+.markdown-body .hljs-symbol,
+.markdown-body .hljs-bullet {
+  color: #0550ae;
+}
+
+.markdown-body .hljs-title,
+.markdown-body .hljs-name,
+.markdown-body .hljs-type {
+  color: #8250df;
+}
+
+:root[data-theme="dark"] .markdown-body .hljs-keyword,
+:root[data-theme="dark"] .markdown-body .hljs-selector-tag,
+:root[data-theme="dark"] .markdown-body .hljs-literal,
+:root[data-theme="dark"] .markdown-body .hljs-section {
+  color: #ff7b72;
+}
+
+:root[data-theme="dark"] .markdown-body .hljs-string,
+:root[data-theme="dark"] .markdown-body .hljs-attr,
+:root[data-theme="dark"] .markdown-body .hljs-addition {
+  color: #7ee787;
+}
+
+:root[data-theme="dark"] .markdown-body .hljs-number,
+:root[data-theme="dark"] .markdown-body .hljs-symbol,
+:root[data-theme="dark"] .markdown-body .hljs-bullet {
+  color: #79c0ff;
+}
+
+:root[data-theme="dark"] .markdown-body .hljs-title,
+:root[data-theme="dark"] .markdown-body .hljs-name,
+:root[data-theme="dark"] .markdown-body .hljs-type {
+  color: #d2a8ff;
+}
+
+/* KaTeX 在暗色下的前景色 */
+:root[data-theme="dark"] .katex {
+  color: var(--fg);
+}
+
+/* ---------- 打印 ---------- */
+@media print {
+  .menubar,
+  .sidebar,
+  .statusbar,
+  .find-panel,
+  .resizer,
+  .pane-splitter,
+  .wysiwyg {
+    display: none !important;
+  }
+
+  .editor-pane {
+    display: none !important;
+  }
+
+  .preview-pane {
+    display: block !important;
+    width: 100% !important;
+    border: none !important;
+    background: #fff !important;
+  }
+
+  .app,
+  .body,
+  .workspace {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  .markdown-body {
+    color: #000 !important;
+    font-size: 12pt;
+  }
+
+  .markdown-body pre,
+  .markdown-body blockquote,
+  .markdown-body th,
+  .markdown-body td,
+  .markdown-body code {
+    background: #f5f5f5 !important;
+    color: #000 !important;
+  }
+
+  .preview-scroll {
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+  }
+}

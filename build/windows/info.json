@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "1.0.0"
+	},
+	"info": {
+		"0000": {
+			"ProductVersion": "1.0.0",
+			"CompanyName": "mdviewer",
+			"FileDescription": "跨平台 Markdown 编辑器（Windows / macOS / Linux）",
+			"LegalCopyright": "© 2026, mdviewer",
+			"ProductName": "Markdown 编辑器",
+			"Comments": "基于 Wails v3 + Vue 3.5"
+		}
+	}
+}
