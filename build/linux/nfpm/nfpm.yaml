@@ -6,7 +6,7 @@
 name: "mdviewer"
 arch: ${GOARCH}
 platform: "linux"
-version: "1.0.0"
+version: "1.0.1"
 section: "default"
 priority: "extra"
 maintainer: "mdviewer <baizhimin20023@163.com>"

@@ -622,7 +622,7 @@ defineExpose({ commit, undo, redo, handleCommand, scrollToId, getActiveTextarea,
 }
 
 .doc {
-  max-width: 860px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
 }
 

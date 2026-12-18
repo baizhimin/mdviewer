@@ -68,7 +68,7 @@ defineExpose({ scrollToRatio, scrollToId, getElement })
       <div
         ref="body"
         class="markdown-body"
-        :style="{ fontSize: `${15 * zoom}px`, maxWidth: '860px' }"
+        :style="{ fontSize: `${15 * zoom}px`, maxWidth: 'var(--content-max-width)' }"
         v-html="html"
       />
     </div>

@@ -17,7 +17,7 @@ import { Events } from '@wailsio/runtime'
 import * as backend from '../bindings/mdviewer/fileservice'
 import type { AppInfo } from '../bindings/mdviewer/models'
 
-const appInfo = ref<AppInfo>({ name: t('app.name'), version: '1.0.0' })
+const appInfo = ref<AppInfo>({ name: t('app.name'), version: '1.0.1' })
 const content = ref('')
 const savedContent = ref('')
 const filePath = ref('')
