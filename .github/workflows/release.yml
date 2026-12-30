@@ -65,8 +65,12 @@ jobs:
             bin/mdviewer-*-installer.exe
 
   macos:
-    name: macOS (universal)
+    name: macOS (${{ matrix.arch }})
     runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, amd64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -89,20 +93,20 @@ jobs:
           go install github.com/wailsapp/wails/v3/cmd/wails3@${{ env.WAILS_VERSION }}
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      - name: Build universal app bundle
-        run: wails3 task darwin:package:universal
+      - name: Build ${{ matrix.arch }} app bundle
+        run: wails3 task darwin:package ARCH=${{ matrix.arch }}
 
       - name: Zip app bundle
         run: |
           cd bin
-          ditto -c -k --sequesterRsrc --keepParent mdviewer.app mdviewer-macos-universal.zip
+          ditto -c -k --sequesterRsrc --keepParent mdviewer.app mdviewer-macos-${{ matrix.arch }}.zip
 
       - name: Upload macOS artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: mdviewer-macos-universal
+          name: mdviewer-macos-${{ matrix.arch }}
           if-no-files-found: error
-          path: bin/mdviewer-macos-universal.zip
+          path: bin/mdviewer-macos-${{ matrix.arch }}.zip
 
   linux:
     name: Linux (amd64)
@@ -178,7 +182,8 @@ jobs:
           mkdir -p release
           cp artifacts/mdviewer-windows-amd64/mdviewer.exe release/mdviewer-windows-amd64.exe
           cp artifacts/mdviewer-windows-amd64/mdviewer-*-installer.exe release/
-          cp artifacts/mdviewer-macos-universal/mdviewer-macos-universal.zip release/
+          cp artifacts/mdviewer-macos-arm64/mdviewer-macos-arm64.zip release/
+          cp artifacts/mdviewer-macos-amd64/mdviewer-macos-amd64.zip release/
           cp artifacts/mdviewer-linux-amd64/mdviewer-x86_64.AppImage release/
           cp artifacts/mdviewer-linux-amd64/mdviewer.deb release/
           cp artifacts/mdviewer-linux-amd64/mdviewer.rpm release/
