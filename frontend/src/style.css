@@ -287,9 +287,11 @@ select:focus {
   margin-top: 2em;
 }
 
-/* 代码高亮（highlight.js 精简配色，跟随主题） */
+/* 代码高亮（highlight.js 精简配色，跟随主题；同时用于预览、即时预览与导出的代码块） */
 .markdown-body .hljs-comment,
-.markdown-body .hljs-quote {
+.markdown-body .hljs-quote,
+.code-highlight .hljs-comment,
+.code-highlight .hljs-quote {
   color: #8b949e;
   font-style: italic;
 }
@@ -298,56 +300,143 @@ select:focus {
 .markdown-body .hljs-selector-tag,
 .markdown-body .hljs-literal,
 .markdown-body .hljs-section,
-.markdown-body .hljs-link {
+.markdown-body .hljs-link,
+.code-highlight .hljs-keyword,
+.code-highlight .hljs-selector-tag,
+.code-highlight .hljs-literal,
+.code-highlight .hljs-section,
+.code-highlight .hljs-link {
   color: #cf222e;
 }
 
 .markdown-body .hljs-string,
 .markdown-body .hljs-attr,
-.markdown-body .hljs-addition {
+.markdown-body .hljs-addition,
+.code-highlight .hljs-string,
+.code-highlight .hljs-attr,
+.code-highlight .hljs-addition {
   color: #0a7d33;
 }
 
 .markdown-body .hljs-number,
 .markdown-body .hljs-symbol,
-.markdown-body .hljs-bullet {
+.markdown-body .hljs-bullet,
+.markdown-body .hljs-built_in,
+.markdown-body .hljs-variable,
+.code-highlight .hljs-number,
+.code-highlight .hljs-symbol,
+.code-highlight .hljs-bullet,
+.code-highlight .hljs-built_in,
+.code-highlight .hljs-variable {
   color: #0550ae;
 }
 
 .markdown-body .hljs-title,
 .markdown-body .hljs-name,
-.markdown-body .hljs-type {
+.markdown-body .hljs-type,
+.markdown-body .hljs-meta,
+.code-highlight .hljs-title,
+.code-highlight .hljs-name,
+.code-highlight .hljs-type,
+.code-highlight .hljs-meta {
   color: #8250df;
+}
+
+.markdown-body .hljs-tag,
+.markdown-body .hljs-selector-class,
+.markdown-body .hljs-selector-id,
+.markdown-body .hljs-template-tag,
+.code-highlight .hljs-tag,
+.code-highlight .hljs-selector-class,
+.code-highlight .hljs-selector-id,
+.code-highlight .hljs-template-tag {
+  color: #116329;
 }
 
 :root[data-theme="dark"] .markdown-body .hljs-keyword,
 :root[data-theme="dark"] .markdown-body .hljs-selector-tag,
 :root[data-theme="dark"] .markdown-body .hljs-literal,
-:root[data-theme="dark"] .markdown-body .hljs-section {
+:root[data-theme="dark"] .markdown-body .hljs-section,
+:root[data-theme="dark"] .code-highlight .hljs-keyword,
+:root[data-theme="dark"] .code-highlight .hljs-selector-tag,
+:root[data-theme="dark"] .code-highlight .hljs-literal,
+:root[data-theme="dark"] .code-highlight .hljs-section {
   color: #ff7b72;
 }
 
 :root[data-theme="dark"] .markdown-body .hljs-string,
 :root[data-theme="dark"] .markdown-body .hljs-attr,
-:root[data-theme="dark"] .markdown-body .hljs-addition {
+:root[data-theme="dark"] .markdown-body .hljs-addition,
+:root[data-theme="dark"] .code-highlight .hljs-string,
+:root[data-theme="dark"] .code-highlight .hljs-attr,
+:root[data-theme="dark"] .code-highlight .hljs-addition {
   color: #7ee787;
 }
 
 :root[data-theme="dark"] .markdown-body .hljs-number,
 :root[data-theme="dark"] .markdown-body .hljs-symbol,
-:root[data-theme="dark"] .markdown-body .hljs-bullet {
+:root[data-theme="dark"] .markdown-body .hljs-bullet,
+:root[data-theme="dark"] .markdown-body .hljs-built_in,
+:root[data-theme="dark"] .markdown-body .hljs-variable,
+:root[data-theme="dark"] .code-highlight .hljs-number,
+:root[data-theme="dark"] .code-highlight .hljs-symbol,
+:root[data-theme="dark"] .code-highlight .hljs-bullet,
+:root[data-theme="dark"] .code-highlight .hljs-built_in,
+:root[data-theme="dark"] .code-highlight .hljs-variable {
   color: #79c0ff;
 }
 
 :root[data-theme="dark"] .markdown-body .hljs-title,
 :root[data-theme="dark"] .markdown-body .hljs-name,
-:root[data-theme="dark"] .markdown-body .hljs-type {
+:root[data-theme="dark"] .markdown-body .hljs-type,
+:root[data-theme="dark"] .markdown-body .hljs-meta,
+:root[data-theme="dark"] .code-highlight .hljs-title,
+:root[data-theme="dark"] .code-highlight .hljs-name,
+:root[data-theme="dark"] .code-highlight .hljs-type,
+:root[data-theme="dark"] .code-highlight .hljs-meta {
   color: #d2a8ff;
+}
+
+:root[data-theme="dark"] .markdown-body .hljs-tag,
+:root[data-theme="dark"] .markdown-body .hljs-selector-class,
+:root[data-theme="dark"] .markdown-body .hljs-selector-id,
+:root[data-theme="dark"] .markdown-body .hljs-template-tag,
+:root[data-theme="dark"] .code-highlight .hljs-tag,
+:root[data-theme="dark"] .code-highlight .hljs-selector-class,
+:root[data-theme="dark"] .code-highlight .hljs-selector-id,
+:root[data-theme="dark"] .code-highlight .hljs-template-tag {
+  color: #7ee787;
 }
 
 /* KaTeX 在暗色下的前景色 */
 :root[data-theme="dark"] .katex {
   color: var(--fg);
+}
+
+/* ---------- 图表渲染（Mermaid / Graphviz / Vega / Vega-Lite） ---------- */
+.markdown-body .diagram-block,
+.doc .diagram-block {
+  margin: 0.9em 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.markdown-body .diagram-block svg,
+.doc .diagram-block svg {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+
+.diagram-block.diagram-error {
+  text-align: left;
+}
+
+.diagram-error-msg {
+  margin-top: 0.4em;
+  color: #cf222e;
+  font-size: 0.85em;
+  white-space: pre-wrap;
 }
 
 /* ---------- 打印 ---------- */

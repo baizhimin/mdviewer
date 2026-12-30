@@ -370,7 +370,7 @@ async function handleFile(command: string): Promise<void> {
       return
     case 'file.exportHtml': {
       try {
-        const html = await inlineLocalImages(buildExportHtml(fileName.value, content.value), false)
+        const html = await inlineLocalImages(await buildExportHtml(fileName.value, content.value), false)
         const target = await backend.ExportHTML(html, fileName.value)
         if (target) showToast(t('toast.exportedHtml', { target }))
       } catch (error) {
@@ -381,7 +381,7 @@ async function handleFile(command: string): Promise<void> {
     case 'file.exportPdf': {
       showToast(t('toast.generatingPdf'), 8000)
       try {
-        const html = await inlineLocalImages(buildExportHtml(fileName.value, content.value), false)
+        const html = await inlineLocalImages(await buildExportHtml(fileName.value, content.value), false)
         const target = await backend.ExportPDF(html, fileName.value)
         if (target) showToast(t('toast.exportedPdf', { target }))
         else toast.value = ''

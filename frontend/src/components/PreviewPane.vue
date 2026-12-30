@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { observeDiagramTheme, renderDiagramsIn } from '../lib/diagrams'
 
-defineProps<{
+const props = defineProps<{
   html: string
   zoom: number
 }>()
@@ -14,6 +15,29 @@ const emit = defineEmits<{
 const container = ref<HTMLElement | null>(null)
 const body = ref<HTMLElement | null>(null)
 let ignoreScroll = false
+let stopThemeObserver: (() => void) | null = null
+
+function renderDiagrams(): void {
+  const el = body.value
+  if (el) void renderDiagramsIn(el)
+}
+
+onMounted(() => {
+  renderDiagrams()
+  stopThemeObserver = observeDiagramTheme(() => body.value)
+})
+
+onUnmounted(() => {
+  stopThemeObserver?.()
+})
+
+watch(
+  () => props.html,
+  async () => {
+    await nextTick()
+    renderDiagrams()
+  },
+)
 
 function onScroll(): void {
   const el = container.value

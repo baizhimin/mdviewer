@@ -1,5 +1,6 @@
 import { renderMarkdown } from './markdown'
 import { locale } from './i18n'
+import { renderDiagramsIn } from './diagrams'
 
 const EXPORT_CSS = `
 * { box-sizing: border-box; }
@@ -52,6 +53,10 @@ body {
 .markdown-body img { max-width: 100%; }
 .markdown-body hr { height: 1px; border: none; background: #e1e4e8; margin: 1.8em 0; }
 .markdown-body .math-block { margin: .9em 0; text-align: center; overflow-x: auto; }
+.markdown-body .diagram-block { margin: .9em 0; text-align: center; overflow-x: auto; page-break-inside: avoid; }
+.markdown-body .diagram-block svg { max-width: 100%; height: auto; }
+.markdown-body .diagram-block.diagram-error { text-align: left; }
+.markdown-body .diagram-error-msg { color: #cf222e; font-size: .85em; margin-top: .4em; }
 .markdown-body .toc ul { list-style: none; padding-left: 0; }
 .markdown-body .toc-item { margin: .2em 0; }
 .markdown-body .toc-level-2 { padding-left: 1em; }
@@ -83,8 +88,11 @@ function escapeTitle(title: string): string {
 }
 
 /** 生成自包含的 HTML 文档，用于「导出 HTML」与「导出 PDF」 */
-export function buildExportHtml(title: string, markdown: string): string {
+export async function buildExportHtml(title: string, markdown: string): Promise<string> {
   const { html } = renderMarkdown(markdown, { forExport: true })
+  const container = document.createElement('div')
+  container.innerHTML = html
+  await renderDiagramsIn(container, { theme: 'light' })
   return `<!DOCTYPE html>
 <html lang="${locale.value}">
 <head>
@@ -95,7 +103,7 @@ export function buildExportHtml(title: string, markdown: string): string {
 </head>
 <body>
 <article class="markdown-body">
-${html}
+${container.innerHTML}
 </article>
 </body>
 </html>`

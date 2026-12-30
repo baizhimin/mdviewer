@@ -3,8 +3,8 @@ import footnote from 'markdown-it-footnote'
 import hljs from 'highlight.js'
 import katex from 'katex'
 import DOMPurify from 'dompurify'
+import { diagramKindForLang } from './diagrams'
 import 'katex/dist/katex.min.css'
-import { t } from './i18n'
 
 export interface HeadingItem {
   level: number
@@ -28,15 +28,119 @@ let mathOutput: 'htmlAndMathml' | 'mathml' = 'htmlAndMathml'
 
 md.use(footnote)
 
-md.options.highlight = (str: string, lang: string): string => {
-  if (lang && hljs.getLanguage(lang)) {
+export interface CodeLanguageOption {
+  /** 写入 Markdown 围栏的语言标识 */
+  value: string
+  /** 下拉列表展示的名称 */
+  label: string
+  /** highlight.js 实际使用的语言 */
+  hljs: string
+}
+
+/** 编辑器代码块支持的编程语言 */
+export const CODE_LANGUAGES: CodeLanguageOption[] = [
+  { value: 'shell', label: 'Shell', hljs: 'bash' },
+  { value: 'c', label: 'C', hljs: 'c' },
+  { value: 'cpp', label: 'C++', hljs: 'cpp' },
+  { value: 'java', label: 'Java', hljs: 'java' },
+  { value: 'python', label: 'Python', hljs: 'python' },
+  { value: 'javascript', label: 'JavaScript', hljs: 'javascript' },
+  { value: 'typescript', label: 'TypeScript', hljs: 'typescript' },
+  { value: 'go', label: 'Go', hljs: 'go' },
+  { value: 'vue', label: 'Vue', hljs: 'xml' },
+  { value: 'html', label: 'HTML', hljs: 'xml' },
+  { value: 'mermaid', label: 'Mermaid 图表', hljs: '' },
+  { value: 'graphviz', label: 'Graphviz DOT', hljs: '' },
+  { value: 'vega', label: 'Vega', hljs: '' },
+  { value: 'vega-lite', label: 'Vega-Lite', hljs: '' },
+]
+
+const CODE_LANG_ALIASES: Record<string, string> = {
+  shell: 'shell',
+  bash: 'shell',
+  sh: 'shell',
+  zsh: 'shell',
+  c: 'c',
+  cpp: 'cpp',
+  'c++': 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  h: 'cpp',
+  hpp: 'cpp',
+  java: 'java',
+  python: 'python',
+  py: 'python',
+  javascript: 'javascript',
+  js: 'javascript',
+  node: 'javascript',
+  typescript: 'typescript',
+  ts: 'typescript',
+  go: 'go',
+  golang: 'go',
+  vue: 'vue',
+  html: 'html',
+  htm: 'html',
+  mermaid: 'mermaid',
+  dot: 'graphviz',
+  graphviz: 'graphviz',
+  vega: 'vega',
+  'vega-lite': 'vega-lite',
+  vegalite: 'vega-lite',
+  vl: 'vega-lite',
+}
+
+/** 把用户书写或选择的语言标识归一为受支持的选项值 */
+export function canonicalCodeLang(lang: string): string {
+  const key = (lang ?? '').trim().toLowerCase()
+  return CODE_LANG_ALIASES[key] ?? key
+}
+
+/** 解析 highlight.js 可识别的语言名 */
+export function highlightLanguage(lang: string): string {
+  const canonical = canonicalCodeLang(lang)
+  if (!canonical) return ''
+  const option = CODE_LANGUAGES.find((item) => item.value === canonical)
+  if (option) return option.hljs
+  return hljs.getLanguage(canonical) ? canonical : ''
+}
+
+/** 对代码文本做语法高亮，返回 HTML */
+export function highlightCode(code: string, lang: string): string {
+  const target = highlightLanguage(lang)
+  if (target) {
     try {
-      return `<pre class="hljs"><code>${hljs.highlight(str, { language: lang, ignoreIllegals: true }).value}</code></pre>`
+      return hljs.highlight(code, { language: target, ignoreIllegals: true }).value
     } catch {
-      /* 忽略无法高亮的代码块 */
+      /* 高亮失败时退回纯文本 */
     }
   }
-  return `<pre class="hljs"><code>${md.utils.escapeHtml(str)}</code></pre>`
+  return md.utils.escapeHtml(code)
+}
+
+/** 代码块语言展示名 */
+export function codeLangLabel(lang: string): string {
+  const canonical = canonicalCodeLang(lang)
+  const option = CODE_LANGUAGES.find((item) => item.value === canonical)
+  return option ? option.label : (lang || '').trim()
+}
+
+md.options.highlight = (str: string, lang: string): string => {
+  return `<pre class="hljs"><code>${highlightCode(str, lang)}</code></pre>`
+}
+
+// 图表代码块（Mermaid / Graphviz / Vega / Vega-Lite）输出占位节点，由前端异步渲染为 SVG
+const defaultFenceRule = md.renderer.rules.fence
+md.renderer.rules.fence = (tokens: any[], idx: number, options: any, env: any, self: any): string => {
+  const token = tokens[idx]
+  const info = String(token.info ?? '').trim().split(/\s+/)[0]?.toLowerCase() ?? ''
+  const kind = diagramKindForLang(info)
+  if (kind) {
+    const escaped = md.utils.escapeHtml(token.content)
+    return `<div class="diagram-block diagram-kind-${kind}" data-diagram="${kind}" data-source="${escaped}"><pre class="diagram-source">${escaped}</pre></div>\n`
+  }
+  return defaultFenceRule
+    ? defaultFenceRule(tokens, idx, options, env, self)
+    : self.renderToken(tokens, idx, options)
 }
 
 function renderMath(tex: string, displayMode: boolean): string {
@@ -150,6 +254,21 @@ md.core.ruler.after('inline', 'task_lists', (state: any): void => {
 
 const TOC_PLACEHOLDER = '<p>[TOC]</p>'
 
+/** 引用块内的软换行改为硬换行，保证回车换行在渲染后仍然保留 */
+function preserveQuoteLineBreaks(tokens: any[]): void {
+  let quoteDepth = 0
+  for (const token of tokens) {
+    if (token.type === 'blockquote_open') quoteDepth++
+    else if (token.type === 'blockquote_close') quoteDepth = Math.max(0, quoteDepth - 1)
+    else if (quoteDepth > 0 && token.type === 'inline' && Array.isArray(token.children)) {
+      // 软换行 token 位于 inline 节点的 children 中
+      for (const child of token.children) {
+        if (child.type === 'softbreak') child.type = 'hardbreak'
+      }
+    }
+  }
+}
+
 /** 提取标题的纯文本（去除行内标记） */
 function inlineText(token: any): string {
   if (!token) return ''
@@ -167,14 +286,16 @@ export function renderMarkdown(source: string, options?: { forExport?: boolean }
   mathOutput = options?.forExport ? 'mathml' : 'htmlAndMathml'
   const env: Record<string, unknown> = {}
   const tokens = md.parse(source, env)
+  preserveQuoteLineBreaks(tokens)
   const headings: HeadingItem[] = []
   let index = 0
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
     if (token.type !== 'heading_open') continue
+    const text = inlineText(tokens[i + 1])
+    if (!text) continue // 空标题不进入大纲
     const level = Number(token.tag.slice(1))
-    const text = inlineText(tokens[i + 1]) || t('outline.untitled')
     const id = `heading-${index++}`
     token.attrSet('id', id)
     headings.push({ level, text, id })
@@ -192,7 +313,7 @@ export function renderMarkdown(source: string, options?: { forExport?: boolean }
 
   return {
     html: DOMPurify.sanitize(html, {
-      ADD_ATTR: ['id', 'target', 'align', 'checked', 'disabled', 'type'],
+      ADD_ATTR: ['id', 'target', 'align', 'checked', 'disabled', 'type', 'data-diagram', 'data-source'],
       ADD_TAGS: ['math', 'semantics', 'annotation', 'mrow', 'mi', 'mo', 'mn', 'msup', 'msub', 'mfrac', 'msqrt', 'mtext', 'mspace', 'mover', 'munder', 'mtable', 'mtr', 'mtd'],
     }),
     headings,
@@ -200,7 +321,7 @@ export function renderMarkdown(source: string, options?: { forExport?: boolean }
 }
 
 const SANITIZE_OPTIONS = {
-  ADD_ATTR: ['id', 'target', 'align', 'checked', 'disabled', 'type'],
+  ADD_ATTR: ['id', 'target', 'align', 'checked', 'disabled', 'type', 'data-diagram', 'data-source'],
   ADD_TAGS: ['math', 'semantics', 'annotation', 'mrow', 'mi', 'mo', 'mn', 'msup', 'msub', 'mfrac', 'msqrt', 'mtext', 'mspace', 'mover', 'munder', 'mtable', 'mtr', 'mtd'],
 }
 
@@ -224,14 +345,16 @@ export function renderBlocks(source: string): { blocks: DocBlock[]; headings: He
   mathOutput = 'htmlAndMathml'
   const env: Record<string, unknown> = {}
   const tokens = md.parse(source, env)
+  preserveQuoteLineBreaks(tokens)
   const headings: HeadingItem[] = []
   let index = 0
 
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]
     if (token.type !== 'heading_open') continue
+    const text = inlineText(tokens[i + 1])
+    if (!text) continue // 空标题不进入大纲
     const level = Number(token.tag.slice(1))
-    const text = inlineText(tokens[i + 1]) || t('outline.untitled')
     const id = `heading-${index++}`
     token.attrSet('id', id)
     headings.push({ level, text, id })
@@ -274,6 +397,75 @@ export function renderBlocks(source: string): { blocks: DocBlock[]; headings: He
   flush()
 
   return { blocks, headings }
+}
+
+function renderInlineSegment(text: string): string {
+  let out = ''
+  let i = 0
+  while (i < text.length) {
+    const ch = text[i]
+    // 行内代码
+    if (ch === '`') {
+      const end = text.indexOf('`', i + 1)
+      if (end > i + 1 && !text.slice(i + 1, end).includes('\n')) {
+        const inner = md.utils.escapeHtml(text.slice(i + 1, end))
+        out += `<span class="md-mark">\`</span><code>${inner}</code><span class="md-mark">\`</span>`
+        i = end + 1
+        continue
+      }
+    }
+    // 强调 / 加粗 / 删除线（保留原标记但淡显，保证光标位置对齐）
+    let matched = false
+    if (ch === '*' || ch === '~') {
+      const markers = ch === '*' ? ['***', '**', '*'] : ['~~']
+      for (const marker of markers) {
+        if (!text.startsWith(marker, i)) continue
+        const contentStart = i + marker.length
+        let search = contentStart
+        let close = -1
+        while (search < text.length) {
+          const idx = text.indexOf(marker, search)
+          if (idx === -1) break
+          const candidate = text.slice(contentStart, idx)
+          if (idx > contentStart && !candidate.includes('\n') && !/^\s|\s$/.test(candidate)) {
+            close = idx
+            break
+          }
+          search = idx + marker.length
+        }
+        if (close > contentStart) {
+          const content = text.slice(contentStart, close)
+          const inner = renderInlineSegment(content)
+          let openTag = '<em>'
+          let closeTag = '</em>'
+          if (marker === '***') {
+            openTag = '<strong><em>'
+            closeTag = '</em></strong>'
+          } else if (marker === '**') {
+            openTag = '<strong>'
+            closeTag = '</strong>'
+          } else if (marker === '~~') {
+            openTag = '<del>'
+            closeTag = '</del>'
+          }
+          const mark = md.utils.escapeHtml(marker)
+          out += `<span class="md-mark">${mark}</span>${openTag}${inner}${closeTag}<span class="md-mark">${mark}</span>`
+          i = close + marker.length
+          matched = true
+          break
+        }
+      }
+    }
+    if (matched) continue
+    out += md.utils.escapeHtml(ch)
+    i++
+  }
+  return out
+}
+
+/** 即时预览编辑中的行内 Markdown 实时预览 HTML（保留标记占位以对齐光标） */
+export function renderInlinePreview(text: string): string {
+  return renderInlineSegment(text)
 }
 
 /** 统计中英文字符数 */

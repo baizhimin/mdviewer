@@ -131,6 +131,10 @@ const zhCN = {
 
   'editor.placeholder': '在这里输入 Markdown 内容…',
   'editor.emptyHint': '点击此处开始输入…',
+  'code.language': '代码语言',
+  'code.chooseLanguage': '选择语言',
+  'code.plainText': '纯文本',
+  'code.exitHint': '空行再按 Enter 退出代码块',
 
   'common.cancel': '取消',
   'common.insert': '插入',
@@ -385,6 +389,10 @@ const zhTW: Record<MessageKey, string> = {
 
   'editor.placeholder': '在這裡輸入 Markdown 內容…',
   'editor.emptyHint': '點擊此處開始輸入…',
+  'code.language': '程式語言',
+  'code.chooseLanguage': '選擇語言',
+  'code.plainText': '純文字',
+  'code.exitHint': '空行再按 Enter 離開程式碼區塊',
 
   'common.cancel': '取消',
   'common.insert': '插入',
@@ -637,6 +645,10 @@ const en: Record<MessageKey, string> = {
 
   'editor.placeholder': 'Type Markdown here…',
   'editor.emptyHint': 'Click here to start typing…',
+  'code.language': 'Language',
+  'code.chooseLanguage': 'Choose language',
+  'code.plainText': 'Plain Text',
+  'code.exitHint': 'Press Enter on an empty line to exit',
 
   'common.cancel': 'Cancel',
   'common.insert': 'Insert',
